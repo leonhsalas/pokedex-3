@@ -1,0 +1,110 @@
+@if (store.isModalOpen() && pokemon) {
+  <div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" [attr.aria-label]="pokemon.name + ' details'">
+    <div
+      class="modal-panel"
+      [style.--primary-color]="primaryTypeColor"
+      [style.--secondary-color]="secondaryTypeColor"
+    >
+      <!-- Header -->
+      <div class="modal-header">
+        <button class="close-btn" (click)="closeModal()" aria-label="Close">✕</button>
+
+        <div class="header-content">
+          <div class="header-info">
+            <span class="modal-number">{{ formattedNumber }}</span>
+            @if (pokemon.isLegendary) { <span class="badge legendary">⭐ Legendary</span> }
+            @if (pokemon.isMythical) { <span class="badge mythical">✨ Mythical</span> }
+            <h2 class="modal-name">{{ pokemon.name }}</h2>
+            @if (pokemon.genus) { <p class="modal-genus">{{ pokemon.genus }}</p> }
+            <div class="modal-types">
+              @for (type of pokemon.types; track type.id) {
+                <app-type-badge [type]="type" />
+              }
+            </div>
+          </div>
+
+          <div class="header-image">
+            <img
+              [src]="pokemon.artworkUrl || pokemon.spriteUrl"
+              [alt]="pokemon.name"
+              class="modal-artwork"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Flavor Text -->
+      @if (pokemon.flavorText) {
+        <p class="flavor-text">"{{ pokemon.flavorText }}"</p>
+      }
+
+      <!-- Physical Info -->
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Height</span>
+          <span class="info-value">{{ pokemon.heightDm | heightFormat }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Weight</span>
+          <span class="info-value">{{ pokemon.weightHg | weightFormat }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Base EXP</span>
+          <span class="info-value">{{ pokemon.baseExperience || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Capture Rate</span>
+          <span class="info-value">{{ pokemon.captureRate ?? '—' }}</span>
+        </div>
+      </div>
+
+      <!-- Abilities -->
+      @if (pokemon.abilities && pokemon.abilities.length) {
+        <div class="section">
+          <h3 class="section-title">Abilities</h3>
+          <div class="abilities-list">
+            @for (ab of pokemon.abilities; track ab.slot) {
+              <span class="ability-chip" [class.hidden]="ab.isHidden">
+                {{ ab.abilityName }}
+                @if (ab.isHidden) { <span class="hidden-label">Hidden</span> }
+              </span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Stats -->
+      @if (sortedStats.length) {
+        <div class="section">
+          <h3 class="section-title">Base Stats</h3>
+          <div class="stats-list">
+            @for (stat of sortedStats; track stat.statName) {
+              <div class="stat-row">
+                <span class="stat-label">{{ getStatLabel(stat.statName) }}</span>
+                <span class="stat-value">{{ stat.baseValue }}</span>
+                <div class="stat-bar">
+                  <div
+                    class="stat-fill"
+                    [style.width]="getStatWidth(stat.baseValue)"
+                    [style.background]="getStatColor(stat.statName)"
+                  ></div>
+                </div>
+              </div>
+            }
+            <div class="stat-row total-row">
+              <span class="stat-label">TOTAL</span>
+              <span class="stat-value">{{ totalStats }}</span>
+              <div class="stat-bar">
+                <div
+                  class="stat-fill"
+                  [style.width]="getStatWidth(totalStats / 6)"
+                  style="background: linear-gradient(90deg, #9DB7F5, #FA92B2)"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

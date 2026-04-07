@@ -1,0 +1,22 @@
+@if (store.isLoading() && store.allPokemon().length === 0) {
+  <app-loading-spinner />
+} @else if (store.error()) {
+  <div class="error-state">
+    <p>⚠️ {{ store.error() }}</p>
+    <button (click)="store.loadAll()">Try again</button>
+  </div>
+} @else {
+  @if (store.filteredPokemon().length === 0) {
+    <div class="empty-state">
+      <p>😕 No Pokémon found for your search.</p>
+    </div>
+  } @else {
+    <div class="pokemon-grid">
+      @for (pokemon of store.filteredPokemon(); track pokemon.id) {
+        <app-pokemon-card [pokemon]="pokemon" />
+      }
+    </div>
+  }
+}
+
+<app-pokemon-modal />

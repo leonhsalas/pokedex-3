@@ -1,0 +1,47 @@
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="navbar-brand">
+      <img
+        class="pokeball-icon"
+        src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
+        alt="Pokéball"
+      />
+      <span class="brand-text">Pokédex</span>
+    </div>
+
+    <div class="search-area">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          placeholder="Search Pokémon..."
+          [(ngModel)]="searchValue"
+          (ngModelChange)="onNameChange($event)"
+          class="search-input"
+          autocomplete="off"
+        />
+      </div>
+
+      <select
+        [(ngModel)]="selectedType"
+        (ngModelChange)="onTypeChange($event)"
+        class="type-select"
+      >
+        <option value="">All Types</option>
+        @for (type of types; track type.id) {
+          <option [value]="type.name">{{ type.name | titlecase }}</option>
+        }
+      </select>
+
+      @if (searchValue || selectedType) {
+        <button class="clear-btn" (click)="clearFilters()" title="Clear filters">
+          ✕
+        </button>
+      }
+    </div>
+
+    <div class="results-count">
+      {{ store.filteredPokemon().length }} / 151
+    </div>
+  </div>
+</nav>

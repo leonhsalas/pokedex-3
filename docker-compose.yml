@@ -1,0 +1,61 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pokedex_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-pokedex}
+      POSTGRES_PASSWORD: ${DB_PASS:-pokedex}
+      POSTGRES_DB: ${DB_NAME:-pokedex}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-pokedex}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: pokedex_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-pokedex}
+      DB_PASS: ${DB_PASS:-pokedex}
+      DB_NAME: ${DB_NAME:-pokedex}
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:4201
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./backend/src:/app/src
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: pokedex_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4201:4200"
+    volumes:
+      - ./frontend/src:/app/src
+
+volumes:
+  pg_data:

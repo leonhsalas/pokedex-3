@@ -1,0 +1,28 @@
+<div
+  class="pokemon-card"
+  (click)="openDetail()"
+  [style.--card-primary]="primaryTypeColor"
+  [style.--card-secondary]="secondaryTypeColor"
+  role="button"
+  [attr.aria-label]="'View details for ' + pokemon.name"
+  tabindex="0"
+  (keydown.enter)="openDetail()"
+>
+  <span class="pokedex-number">{{ formattedNumber }}</span>
+
+  <div class="card-image">
+    <img
+      [src]="pokemon.artworkUrl || pokemon.spriteUrl"
+      [alt]="pokemon.name"
+      loading="lazy"
+    />
+  </div>
+
+  <h3 class="pokemon-name">{{ pokemon.name }}</h3>
+
+  <div class="type-list">
+    @for (type of pokemon.types; track type.id) {
+      <app-type-badge [type]="type" />
+    }
+  </div>
+</div>
